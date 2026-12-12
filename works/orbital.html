@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090e17">
+<meta name="color-scheme" content="dark">
+<title>軌道庭園</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#090e17;color:#eeece3;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;-webkit-font-smoothing:antialiased}button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible,canvas:focus-visible{outline:2px solid #e4c297;outline-offset:5px}button{border:0}button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}button:disabled{opacity:.45;cursor:wait}
+.app{height:100%;height:100dvh;display:grid;grid-template-rows:85px minmax(0,1fr) 92px;padding:0 38px;max-width:2200px;margin:auto}.header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff14;gap:16px}.identity{display:flex;align-items:center;gap:15px}.mark{width:27px;height:32px;color:#e1ba84;fill:none;stroke:currentColor;stroke-width:1}.identity h1{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:500;font-size:24px;letter-spacing:.16em;margin:0}.save{display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #cbb38d55;border-radius:5px;background:#c9aa7710;font-size:12px;letter-spacing:.04em;transition:background .2s,border-color .2s}.save:hover{background:#c9aa7720;border-color:#cbb38d99}.stage{position:relative;min-height:0;margin:0 -38px;overflow:hidden}#garden{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;outline-offset:-5px}.intro{position:absolute;top:28px;left:38px;pointer-events:none;transition:opacity .8s;max-width:calc(100% - 76px)}.intro p{margin:0;font-size:14px;letter-spacing:.09em;font-weight:400;color:#eeece3dc}.intro small{display:block;font-family:inherit;font-size:11px;letter-spacing:.06em;color:#a5adbb;margin-top:9px}.intro.used{opacity:.82}.stage:has(#garden:focus-visible) .intro{opacity:1}.paused{position:absolute;right:38px;top:27px;display:none;align-items:center;gap:8px;border:1px solid #d6c19544;background:#121823ec;padding:7px 11px;border-radius:4px;font-size:11px;letter-spacing:.06em;pointer-events:none}.paused.visible{display:flex}.paused svg{width:10px;height:11px;stroke:#dfc695;stroke-width:2;fill:none}.footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff14;gap:16px;z-index:2}.layouts{display:flex;align-items:center;gap:3px;padding:4px;border:1px solid #ffffff14;border-radius:7px;background:#ffffff03}.layout{position:relative;min-height:43px;padding:0 17px;background:none;border-radius:4px;display:flex;align-items:center;gap:9px;color:#aab2c0;font-size:12px;white-space:nowrap;transition:color .2s,background .2s}.layout:hover{color:#f5eddc;background:#ffffff08}.layout[aria-pressed="true"]{background:#e5cfac14;color:#efd3a7}.layout svg{width:20px;height:20px;stroke-width:1;fill:currentColor;stroke:none;opacity:.9}.actions{display:flex;align-items:center;gap:8px}.tool{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;min-height:44px;padding:0 13px;background:transparent;border-radius:4px;color:#bfc5cf;transition:color .2s,background .2s;white-space:nowrap}.tool:hover{color:#f4ede1;background:#ffffff09}.tool[aria-pressed="true"]{color:#efd3a7;background:#e5cfac12}.divider{height:19px;width:1px;background:#ffffff18;margin:0 5px}.toast{position:absolute;bottom:20px;left:50%;transform:translate(-50%,12px);display:flex;align-items:center;gap:18px;background:#19212fef;border:1px solid #e7cfab30;border-radius:6px;padding:11px 16px;font-size:12px;box-shadow:0 8px 30px #0005;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap}.toast.visible{opacity:1;transform:translate(-50%,0);pointer-events:auto}.undo{background:none;color:#ecd1a2;padding:4px 0;font-size:12px;text-decoration:underline;text-underline-offset:4px}.undo[hidden]{display:none}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.save-image{position:absolute;inset:20px;background:#101722f5;z-index:4;padding:20px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;border:1px solid #bfa16d50;border-radius:8px}.save-image[hidden]{display:none}.save-image img{max-width:100%;max-height:calc(100% - 105px);object-fit:contain;min-height:0}.save-image p{font-size:12px;margin:0}.save-image button{min-height:44px;padding:0 25px;border-radius:4px;background:#e8c998;color:#101722}
+@media(min-width:1500px){.app{padding:0 56px}.stage{margin:0 -56px}.intro{left:56px}}
+@media(max-width:650px){.app{padding:0 18px;grid-template-rows:70px minmax(0,1fr) auto}.header{padding-top:env(safe-area-inset-top)}.identity{gap:10px}.identity h1{font-size:21px}.mark{width:23px;height:27px}.save{padding:9px 10px;min-height:44px;font-size:11px;gap:6px}.save svg{width:15px}.stage{margin:0 -18px}.intro{top:22px;left:22px;max-width:calc(100% - 44px)}.intro p{font-size:13px;letter-spacing:.035em}.intro small{font-size:10px;margin-top:7px}.paused{right:20px;top:74px}.footer{flex-wrap:wrap;gap:8px;padding:12px 0 max(13px,env(safe-area-inset-bottom));justify-content:center}.layouts{width:100%;padding:3px;justify-content:center}.layout{flex:1;justify-content:center;padding:0 9px;min-height:42px}.actions{gap:12px;justify-content:center}.tool{padding:0 13px;min-height:40px}.divider{margin:0 4px}.toast{bottom:14px;max-width:calc(100% - 28px);gap:14px;font-size:11px;padding:10px 13px}.save-image{inset:12px;padding:15px}}
+@media(max-height:520px) and (min-width:651px){.app{grid-template-rows:62px minmax(0,1fr) 65px}.intro{top:15px}.identity h1{font-size:21px}}
+.save,.layout,.tool{min-height:44px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="identity">
+      <svg class="mark" viewBox="0 0 30 36" aria-hidden="true"><ellipse cx="15" cy="18" rx="8" ry="16" transform="rotate(32 15 18)"/><ellipse cx="15" cy="18" rx="8" ry="16" transform="rotate(-32 15 18)"/><circle cx="15" cy="18" r="2" fill="currentColor" stroke="none"/></svg>
+      <h1>軌道庭園</h1>
+    </div>
+    <button class="save" id="save" type="button" title="現在の庭園をPNG画像に保存"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg><span>PNGで保存</span></button>
+  </header>
+  <main class="stage">
+    <canvas id="garden" tabindex="0" aria-label="軌道を描く庭園。ドラッグして離すと彗星を発射します。キーボードではSpaceまたはEnterで発射、矢印キーで発射位置を回転、Pで停止と再開、Escapeでドラッグを取り消せます。" aria-describedby="instruction">ブラウザのCanvas機能が必要です。</canvas>
+    <div class="intro" id="intro"><p id="instruction">ドラッグして、彗星を放つ。</p><small id="input-hint">引く長さで速さを変える · Spaceでも発射</small></div>
+    <div class="paused" id="paused"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M2 1v10M8 1v10"/></svg>停止中</div>
+    <div class="toast" id="toast"><span id="toast-text" role="status" aria-live="polite"></span><button class="undo" id="undo" type="button" hidden>元に戻す</button></div>
+    <div class="save-image" id="save-image" hidden><p>画像を長押しして保存できます。</p><img id="export-image" alt="現在の軌道庭園のPNG画像"><button type="button" id="close-image">庭園に戻る</button></div>
+  </main>
+  <footer class="footer">
+    <div class="layouts" role="group" aria-label="星の配置。庭園はそれぞれ保持されます">
+      <button class="layout" type="button" data-layout="0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width=".7" opacity=".55"/></svg>一つ星</button>
+      <button class="layout" type="button" data-layout="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="9" r="2.7"/><circle cx="17" cy="15" r="2.7"/><path d="M2 16C3 4 20 2 22 8M2 16c1 7 19 6 20-8" fill="none" stroke="currentColor" stroke-width=".7" opacity=".55"/></svg>双つ星</button>
+      <button class="layout" type="button" data-layout="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="17" r="2.4"/><circle cx="19" cy="17" r="2.4"/><path d="m12 5-7 12h14Z" fill="none" stroke="currentColor" stroke-width=".7" opacity=".55"/></svg>三つ星</button>
+    </div>
+    <div class="actions">
+      <button class="tool" type="button" id="pause" aria-pressed="false" title="停止・再開（Pキー）"><svg id="pause-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12"/></svg><span id="pause-label">一時停止</span></button>
+      <span class="divider" aria-hidden="true"></span>
+      <button class="tool" type="button" id="clear" title="この庭園の彗星と軌跡を消す"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 3 5 5-8 8H5l-3-3 10-10ZM6 9l5 5M10 17h7"/></svg>描画を消す</button>
+    </div>
+  </footer>
+</div>
+<noscript>軌道庭園を遊ぶには、ブラウザのJavaScriptを有効にしてください。</noscript>
+<script>
+(() => {
+  'use strict';
+  // All mechanics use world units and a fixed 1/120-second Verlet step.
+  // Canvas resolution and the viewport never enter the force calculation.
+  const canvas = document.getElementById('garden');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const $ = id => document.getElementById(id);
+  const TAU = Math.PI * 2, DT = 1 / 120, EXTENT = 1400, INK_SIZE = 1600;
+  const MAX_COMETS = 48, MAX_SPARKS = 96, MAX_STEPS = 8;
+  const palette = ['#e9b96f', '#76d6cc', '#a4a6e9', '#e2918a', '#bdd7bc'];
+  const layouts = [
+    [{ x: 0, y: 0, mu: 23000000, radius: 17, color: '#ffd6a0' }],
+    [{ x: -132, y: -40, mu: 14500000, radius: 14, color: '#ffd6a0' }, { x: 132, y: 40, mu: 14500000, radius: 14, color: '#a8e4e0' }],
+    [{ x: 0, y: -148, mu: 10500000, radius: 12, color: '#ffd6a0' }, { x: -146, y: 100, mu: 10500000, radius: 12, color: '#a8e4e0' }, { x: 146, y: 100, mu: 10500000, radius: 12, color: '#dfb9ef' }]
+  ];
+  let width = 1, height = 1, dpr = 1, scale = 1;
+  let current = 0, gardens = [], paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let gesture = null, elapsed = 0, last = 0, accumulator = 0, launchIndex = 0, keyboardAngle = -.7;
+  let sparks = [], undoState = null, toastTimer, hasLaunched = false, exportURL = null, framePending = false;
+  const coarse = matchMedia('(pointer: coarse)');
+  const stars = Array.from({ length: 155 }, (_, i) => {
+    const r = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+    return { x: r(i + 1), y: r(i + 170), a: .12 + r(i + 370) * .34, r: r(i + 910) > .92 ? 1.2 : .6 };
+  });
+  function inkCanvas() { const c = document.createElement('canvas'); c.width = c.height = INK_SIZE; return c; }
+  function inkTransform(c) { const s = INK_SIZE / (EXTENT * 2); c.setTransform(s, 0, 0, s, INK_SIZE / 2, INK_SIZE / 2); }
+  function acceleration(x, y, bodies) {
+    let ax = 0, ay = 0;
+    for (const b of bodies) {
+      const dx = b.x - x, dy = b.y - y, r2 = dx * dx + dy * dy + 28 * 28;
+      const f = b.mu / (r2 * Math.sqrt(r2)); ax += dx * f; ay += dy * f;
+    }
+    return [ax, ay];
+  }
+  function step(p, bodies, dt) {
+    const a = acceleration(p.x, p.y, bodies);
+    p.x += p.vx * dt + a[0] * dt * dt / 2; p.y += p.vy * dt + a[1] * dt * dt / 2;
+    const next = acceleration(p.x, p.y, bodies);
+    p.vx += (a[0] + next[0]) * dt / 2; p.vy += (a[1] + next[1]) * dt / 2;
+    p.age += dt;
+  }
+  function comet(x, y, vx, vy, color) { return { x, y, vx, vy, color, age: 0, life: 110 }; }
+  function stroke(c, path, color, strength = 1) {
+    strength = Math.max(0, Math.min(1, strength));
+    c.globalCompositeOperation = 'lighter'; c.strokeStyle = color; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.globalAlpha = .065 * strength; c.lineWidth = 6; c.stroke(path);
+    c.globalAlpha = .48 * strength; c.lineWidth = 1.45; c.stroke(path);
+    c.globalAlpha = .15 * strength; c.lineWidth = .6; c.stroke(path);
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  }
+  function createGarden(index) {
+    const ink = inkCanvas(), pen = ink.getContext('2d'); inkTransform(pen);
+    const garden = { ink, pen, comets: [], launches: 0 };
+    // The opening sample is integrated with the same gravity as user launches.
+    // No decorative orbit curves or pre-rendered illustration are used.
+    for (let i = 0; i < 15; i++) {
+      const a = i * 2.39996, r = 280 + (i % 6) * 26;
+      const v = Math.sqrt((index === 0 ? 23000000 : index === 1 ? 29000000 : 31500000) / r) * (.72 + (i % 5) * .052);
+      const p = comet(Math.cos(a) * r, Math.sin(a) * r, -Math.sin(a) * v, Math.cos(a) * v, palette[i % palette.length]);
+      const path = new Path2D(); path.moveTo(p.x, p.y);
+      for (let j = 0; j < 1100; j++) { step(p, layouts[index], DT); path.lineTo(p.x, p.y); }
+      stroke(pen, path, p.color, .62); p.age = 0; garden.comets.push(p);
+    }
+    return garden;
+  }
+  function garden() { return gardens[current]; }
+  function world(e) { const b = canvas.getBoundingClientRect(); return { x: (e.clientX - b.left - width / 2) / scale, y: (e.clientY - b.top - height / 2) / scale }; }
+  function resize() {
+    const b = canvas.getBoundingClientRect(); width = Math.max(1, b.width); height = Math.max(1, b.height);
+    dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2100000 / (width * height)));
+    canvas.width = Math.max(1, Math.round(width * dpr)); canvas.height = Math.max(1, Math.round(height * dpr));
+    scale = Math.min(width / 1080, height / 1070);
+    updateHint(); requestFrame();
+  }
+  function updateHint() { $('input-hint').textContent = coarse.matches ? '引く長さで速さを変える' : '引く長さで速さを変える · Spaceでも発射'; }
+  function velocity(start, end) {
+    let vx = (end.x - start.x) * 1.18, vy = (end.y - start.y) * 1.18;
+    const v = Math.hypot(vx, vy);
+    if (v < 25) { const r = Math.max(90, Math.hypot(start.x, start.y)); const s = 240; return { vx: -start.y / r * s, vy: start.x / r * s }; }
+    const factor = Math.min(1, 680 / v); return { vx: vx * factor, vy: vy * factor };
+  }
+  function launch(start, end) {
+    const v = velocity(start, end), g = garden();
+    if (g.comets.length >= MAX_COMETS) g.comets.shift();
+    const p = comet(start.x, start.y, v.vx, v.vy, palette[(launchIndex++) % palette.length]);
+    g.comets.push(p); g.launches++;
+    for (let i = 0; i < 12; i++) {
+      const a = i * TAU / 12;
+      sparks.push({ x: start.x, y: start.y, vx: Math.cos(a) * (30 + i * 4), vy: Math.sin(a) * (30 + i * 4), age: 0, color: p.color });
+    }
+    if (sparks.length > MAX_SPARKS) sparks.splice(0, sparks.length - MAX_SPARKS);
+    if (!hasLaunched) { hasLaunched = true; $('intro').classList.add('used'); }
+    if (paused) setPaused(false);
+    requestFrame();
+  }
+  function keyboardLaunch() {
+    keyboardAngle += .47;
+    const r = 345, x = Math.cos(keyboardAngle) * r, y = Math.sin(keyboardAngle) * r;
+    const v = 235 + (launchIndex % 4) * 19;
+    launch({ x, y }, { x: x - Math.sin(keyboardAngle) * v / 1.18, y: y + Math.cos(keyboardAngle) * v / 1.18 });
+  }
+  function drawBackground(c, w, h) {
+    c.fillStyle = '#090e17'; c.fillRect(0, 0, w, h);
+    const glow = c.createRadialGradient(w * .5, h * .5, 0, w * .5, h * .5, Math.max(w, h) * .58);
+    glow.addColorStop(0, '#142332'); glow.addColorStop(.42, '#0e1823'); glow.addColorStop(1, '#090e17');
+    c.fillStyle = glow; c.fillRect(0, 0, w, h);
+    for (const s of stars) { c.globalAlpha = s.a; c.fillStyle = '#bed2e1'; c.beginPath(); c.arc(s.x * w, s.y * h, s.r, 0, TAU); c.fill(); }
+    c.globalAlpha = 1;
+  }
+  function drawBodies(c, t) {
+    for (const b of layouts[current]) {
+      const r = b.radius, pulse = 1 + Math.sin(t * .7 + b.x) * .035;
+      const halo = c.createRadialGradient(b.x, b.y, r * .2, b.x, b.y, r * 7);
+      halo.addColorStop(0, b.color + '28'); halo.addColorStop(.35, b.color + '0b'); halo.addColorStop(1, b.color + '00');
+      c.fillStyle = halo; c.beginPath(); c.arc(b.x, b.y, r * 7, 0, TAU); c.fill();
+      c.strokeStyle = b.color + '21'; c.lineWidth = .8 / scale; c.beginPath(); c.arc(b.x, b.y, r * 1.8, 0, TAU); c.stroke();
+      const core = c.createRadialGradient(b.x - r * .25, b.y - r * .3, 0, b.x, b.y, r * pulse);
+      core.addColorStop(0, '#fffdf0'); core.addColorStop(.4, b.color); core.addColorStop(1, b.color + 'ad');
+      c.shadowBlur = 18; c.shadowColor = b.color; c.fillStyle = core;
+      c.beginPath(); c.arc(b.x, b.y, r * pulse, 0, TAU); c.fill(); c.shadowBlur = 0;
+    }
+  }
+  function drawHeads(c) {
+    c.globalCompositeOperation = 'lighter';
+    for (const p of garden().comets) {
+      const speed = Math.max(1, Math.hypot(p.vx, p.vy)), fade = Math.min(1, (p.life - p.age) / 8);
+      const len = Math.min(18, speed * .038);
+      c.globalAlpha = fade;
+      const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, 12);
+      glow.addColorStop(0, p.color + '99'); glow.addColorStop(.25, p.color + '35'); glow.addColorStop(1, p.color + '00');
+      c.fillStyle = glow; c.beginPath(); c.arc(p.x, p.y, 12, 0, TAU); c.fill();
+      c.strokeStyle = p.color; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(p.x - p.vx / speed * len, p.y - p.vy / speed * len); c.lineTo(p.x, p.y); c.stroke();
+      c.fillStyle = '#fff9df'; c.beginPath(); c.arc(p.x, p.y, 1.7, 0, TAU); c.fill();
+    }
+    for (const p of sparks) { c.globalAlpha = Math.max(0, 1 - p.age / .6); c.fillStyle = p.color; c.beginPath(); c.arc(p.x, p.y, 1.5, 0, TAU); c.fill(); }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  }
+  function drawAim(c) {
+    if (!gesture) return;
+    const start = gesture.start, end = gesture.end, v = velocity(start, end);
+    const p = comet(start.x, start.y, v.vx, v.vy, '#fff');
+    c.lineWidth = 1 / scale; c.setLineDash([3 / scale, 6 / scale]); c.strokeStyle = '#f5e8cd83'; c.beginPath(); c.moveTo(p.x, p.y);
+    for (let i = 0; i < 200; i++) { step(p, layouts[current], DT * 2); c.lineTo(p.x, p.y); }
+    c.stroke(); c.setLineDash([]);
+    c.strokeStyle = '#f8dfb9'; c.lineWidth = 1.2 / scale; c.beginPath(); c.moveTo(start.x, start.y); c.lineTo(end.x, end.y); c.stroke();
+    const a = Math.atan2(v.vy, v.vx), ar = 8 / scale;
+    c.beginPath(); c.moveTo(end.x - Math.cos(a - .5) * ar, end.y - Math.sin(a - .5) * ar); c.lineTo(end.x, end.y); c.lineTo(end.x - Math.cos(a + .5) * ar, end.y - Math.sin(a + .5) * ar); c.stroke();
+    c.fillStyle = '#ffe7bd'; c.beginPath(); c.arc(start.x, start.y, 3 / scale, 0, TAU); c.fill();
+    c.strokeStyle = '#f8dfb969'; c.beginPath(); c.arc(start.x, start.y, 8 / scale, 0, TAU); c.stroke();
+  }
+  function render() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawBackground(ctx, width, height);
+    ctx.translate(width / 2, height / 2); ctx.scale(scale, scale);
+    ctx.drawImage(garden().ink, -EXTENT, -EXTENT, EXTENT * 2, EXTENT * 2);
+    drawBodies(ctx, elapsed); drawHeads(ctx); drawAim(ctx);
+  }
+  function simulate(count) {
+    const g = garden(), c = g.pen, bodies = layouts[current];
+    // One bounded raster history; no ever-growing trajectory arrays.
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out';
+    c.fillStyle = 'rgba(0,0,0,' + (1 - Math.exp(-count * DT / 130)) + ')'; c.fillRect(0, 0, INK_SIZE, INK_SIZE); c.restore();
+    for (const p of g.comets) {
+      const path = new Path2D(); path.moveTo(p.x, p.y);
+      for (let i = 0; i < count; i++) { step(p, bodies, DT); path.lineTo(p.x, p.y); }
+      stroke(c, path, p.color, Math.min(1, (p.life - p.age) / 8));
+    }
+    g.comets = g.comets.filter(p => p.age < p.life && Math.hypot(p.x, p.y) < EXTENT * 1.15 && Number.isFinite(p.x + p.y + p.vx + p.vy));
+    for (const p of sparks) { p.age += count * DT; p.x += p.vx * count * DT; p.y += p.vy * count * DT; }
+    sparks = sparks.filter(p => p.age < .6); elapsed += count * DT;
+  }
+  function frame(now) {
+    framePending = false;
+    if (!last) last = now;
+    const delta = Math.min((now - last) / 1000, DT * MAX_STEPS); last = now;
+    if (!paused && !document.hidden) {
+      accumulator += delta;
+      const steps = Math.min(MAX_STEPS, Math.floor((accumulator + 1e-10) / DT));
+      if (steps > 0) { simulate(steps); accumulator -= steps * DT; }
+    }
+    render();
+    if (!paused && !document.hidden) requestFrame();
+  }
+  function requestFrame() { if (!framePending) { framePending = true; requestAnimationFrame(frame); } }
+  function syncPause() {
+    $('pause').setAttribute('aria-pressed', String(paused)); $('pause-label').textContent = paused ? '再開' : '一時停止';
+    $('pause-icon').innerHTML = paused ? '<path d="m7 4 9 6-9 6Z"/>' : '<path d="M7 4v12M13 4v12"/>';
+    $('paused').classList.toggle('visible', paused);
+  }
+  function setPaused(value) { paused = value; last = 0; accumulator = 0; syncPause(); requestFrame(); }
+  function toast(text, undo = false) {
+    clearTimeout(toastTimer); $('toast-text').textContent = text; $('undo').hidden = !undo; $('toast').classList.add('visible');
+    toastTimer = setTimeout(() => { $('toast').classList.remove('visible'); undoState = null; }, undo ? 12000 : 3200);
+  }
+  function clearGarden() {
+    gesture = null;
+    const g = garden(), backup = inkCanvas(); backup.getContext('2d').drawImage(g.ink, 0, 0);
+    undoState = { index: current, ink: backup, comets: g.comets.map(p => ({ ...p })), launches: g.launches };
+    g.pen.save(); g.pen.setTransform(1, 0, 0, 1, 0, 0); g.pen.clearRect(0, 0, INK_SIZE, INK_SIZE); g.pen.restore();
+    g.comets = []; sparks = []; g.launches = 0; toast('この庭園の描画を消しました', true); requestFrame();
+  }
+  function switchGarden(index) {
+    if (index === current) return;
+    gesture = null; sparks = []; current = index; gardens[index] ||= createGarden(index);
+    document.querySelectorAll('.layout').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.layout) === index)));
+    last = 0; accumulator = 0; requestFrame();
+  }
+  function closeImage() { $('save-image').hidden = true; $('save').focus({ preventScroll: true }); }
+  async function save() {
+    const button = $('save'); button.disabled = true;
+    try {
+      const image = document.createElement('canvas');
+      const aspect = width / height, longest = 2000;
+      image.width = Math.round(aspect >= 1 ? longest : longest * aspect); image.height = Math.round(aspect >= 1 ? longest / aspect : longest);
+      const c = image.getContext('2d'), ratio = image.width / width;
+      c.scale(ratio, ratio); drawBackground(c, width, height); c.translate(width / 2, height / 2); c.scale(scale, scale);
+      c.drawImage(garden().ink, -EXTENT, -EXTENT, EXTENT * 2, EXTENT * 2); drawBodies(c, elapsed); drawHeads(c);
+      // Encode a complete PNG before reporting completion or creating a download.
+      const blob = await new Promise(resolve => image.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('PNG encoding failed');
+      if (exportURL) URL.revokeObjectURL(exportURL); exportURL = URL.createObjectURL(blob);
+      if (/iP(ad|hone|od)/.test(navigator.userAgent)) {
+        $('export-image').src = exportURL; $('save-image').hidden = false; $('close-image').focus({ preventScroll: true });
+      } else {
+        const a = document.createElement('a'), date = new Date();
+        a.download = '軌道庭園-' + date.getFullYear() + String(date.getMonth()+1).padStart(2,'0') + String(date.getDate()).padStart(2,'0') + '-' + String(date.getHours()).padStart(2,'0') + String(date.getMinutes()).padStart(2,'0') + String(date.getSeconds()).padStart(2,'0') + '.png';
+        a.href = exportURL; document.body.appendChild(a); a.click(); a.remove(); toast('PNGの保存を開始しました');
+      }
+    } catch (error) { toast('画像を保存できませんでした。もう一度お試しください。'); console.error(error); }
+    finally { button.disabled = false; }
+  }
+  canvas.addEventListener('pointerdown', e => {
+    if (gesture || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault(); canvas.focus({ preventScroll: true }); canvas.setPointerCapture(e.pointerId);
+    const start = world(e); gesture = { id: e.pointerId, start, end: start }; requestFrame();
+  });
+  canvas.addEventListener('pointermove', e => { if (gesture?.id !== e.pointerId) return; gesture.end = world(e); requestFrame(); });
+  canvas.addEventListener('pointerup', e => {
+    if (gesture?.id !== e.pointerId) return;
+    const start = gesture.start, end = world(e); gesture = null;
+    if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+    launch(start, end);
+  });
+  const cancel = () => { gesture = null; requestFrame(); };
+  canvas.addEventListener('pointercancel', cancel); canvas.addEventListener('lostpointercapture', cancel);
+  window.addEventListener('blur', cancel);
+  document.addEventListener('visibilitychange', () => { gesture = null; last = 0; accumulator = 0; if (!document.hidden) requestFrame(); });
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Escape') { if (!$('save-image').hidden) closeImage(); cancel(); return; }
+    if (!$('save-image').hidden || e.altKey || e.ctrlKey || e.metaKey || e.repeat || /^(BUTTON|INPUT|SELECT|TEXTAREA|A)$/.test(e.target.tagName)) return;
+    if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); gesture = null; keyboardLaunch(); }
+    else if (e.code === 'KeyP') { e.preventDefault(); setPaused(!paused); }
+    else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); keyboardAngle += e.code === 'ArrowLeft' ? -.3 : .3; }
+  });
+  $('pause').addEventListener('click', () => setPaused(!paused)); $('clear').addEventListener('click', clearGarden);
+  $('save').addEventListener('click', save); $('close-image').addEventListener('click', closeImage);
+  $('undo').addEventListener('click', () => {
+    if (!undoState) return;
+    const u = undoState; switchGarden(u.index); const g = garden();
+    g.pen.save(); g.pen.setTransform(1,0,0,1,0,0); g.pen.clearRect(0,0,INK_SIZE,INK_SIZE); g.pen.drawImage(u.ink,0,0); g.pen.restore();
+    g.comets = u.comets; g.launches = u.launches; undoState = null; toast('描画を元に戻しました'); requestFrame();
+  });
+  document.querySelectorAll('.layout').forEach(b => b.addEventListener('click', () => switchGarden(Number(b.dataset.layout))));
+  window.addEventListener('resize', resize); coarse.addEventListener('change', updateHint);
+  gardens[0] = createGarden(0); syncPause(); resize();
+})();
+</script>
+</body>
+</html>

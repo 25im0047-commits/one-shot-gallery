@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3efe2">
+<title>色鉛筆の標本箱 ｜ 無料の片付けゲーム</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#253f37;--paper:#f7f4e8;--brass:#c19b54;--zone:clamp(29px,4.1svh,40px)}
+body{margin:0;color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",sans-serif;background-color:#f1ecdc;background-image:repeating-linear-gradient(90deg,#aa91570a 0 1px,transparent 1px 6px),radial-gradient(ellipse at 45% 17%,#fffdf3 0,transparent 60%);min-height:100svh}
+main{width:min(100% - 28px,580px);margin:auto;padding:clamp(10px,2.2svh,24px) 0 14px}
+header,.line,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font:700 clamp(24px,6.3vw,38px)/1.25 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.045em;margin:0}button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible,input:focus-visible{outline:3px solid #b26525;outline-offset:2px}
+.plain{background:#fffaf0;border:1px solid #aca991;border-radius:30px;padding:7px 12px;font-size:13px;min-height:38px}p{margin:8px 0 12px;font-size:13px;line-height:1.55}
+.case{background:linear-gradient(138deg,#526750,#3e5744 60%,#354936);border:2px solid #3e5244;border-radius:18px;padding:12px;box-shadow:inset 0 0 0 2px #91a187,inset 0 0 0 4px #485c49,0 4px 0 #2d4236,0 9px 16px #54492230}
+.line{padding:0 2px 8px;color:#fff6dc;font-size:12px;letter-spacing:.12em}.line strong{font:600 14px ui-monospace,monospace;letter-spacing:.08em}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 9px;background:#bac4a9;padding:7px;border:1px solid #253c32;border-radius:9px;box-shadow:inset 0 2px 4px #55634d67}
+.slot{position:relative;isolation:isolate;display:flex;align-items:center;border:0;border-radius:6px;height:var(--zone);padding:0;background:linear-gradient(#9cae92,#c6d1b9);box-shadow:inset 0 2px 3px #42534555,0 1px 0 #e8e6c7;text-align:left}.slot .label{display:flex;align-items:center;gap:6px;padding-left:7px;font-size:12px;color:#293e32}.dot{background:var(--c);border:1px solid #0003;width:11px;height:11px;border-radius:50%;flex:none}.slot .mark{position:absolute;left:10%;width:34%;height:84%;border-inline:1px dashed #344c3c55;pointer-events:none}.slot .label{z-index:1}.slot.target{outline:2px solid #f2d286;outline-offset:0}.slot.filled{cursor:default}
+.tray{margin-top:16px;border:1px solid #bcad91;border-radius:4px 4px 14px 14px;background:repeating-linear-gradient(0deg,#e0d4bb45 0 1px,transparent 1px 5px),#f5ead4;box-shadow:0 3px 0 #cbbea3,0 6px 11px #66523615;padding:9px 11px}
+.trayhead{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.12em;color:#655d4d}.trayhead:after{content:"";height:1px;flex:1;background:#bdaf95}
+.pile{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 4px;min-height:0}.piece{height:clamp(37px,5.3svh,50px);width:100%;border:0;background:none;position:relative;touch-action:none;user-select:none;cursor:grab}.piece.selected{background:#f9f2dc;outline:1px dashed #8d7850;border-radius:5px}.piece.used{visibility:hidden}
+.pencil{display:flex;align-items:center;position:absolute;left:5%;top:50%;width:89%;height:16px;transform:translateY(-50%) rotate(var(--tilt,0deg));filter:drop-shadow(0 2px 1px #382d3242);pointer-events:none}
+.shaft{position:relative;display:flex;align-items:center;justify-content:center;width:calc(100% - 14px);height:100%;border-radius:3px 0 0 3px;background:linear-gradient(180deg,#fff5 0 23%,transparent 23% 68%,#0002 68%),var(--c);border-left:3px solid #fff7;box-shadow:inset 0 -1px 0 #0002}
+.shaft:before{content:"";position:absolute;left:5%;height:100%;width:3px;border-inline:1px solid #fff8}
+.shaft span{color:#253630;font-size:10px;line-height:1.25;padding:0 4px;background:#fff1d5e8;border-radius:2px;white-space:nowrap;letter-spacing:.05em}.tip{width:15px;height:100%;margin-left:-1px;clip-path:polygon(0 0,100% 50%,0 100%);background:linear-gradient(90deg,#e8bd89 0 66%,var(--c) 67%)}
+.filled .pencil{left:4%;width:80%;animation:settle .23s ease-out}.ghost{position:fixed;pointer-events:none;z-index:9;width:96px;height:24px;filter:drop-shadow(0 4px 3px #45372b66)}.ghost .pencil{width:100%;left:0}
+#status{min-height:23px;margin:9px 1px 0;text-align:center;font-size:13px}.actions{justify-content:center;margin-top:6px}.primary{border:0;border-radius:24px;background:var(--ink);color:#fff8e4;padding:10px 22px;min-height:40px}.done .case{box-shadow:inset 0 0 0 2px #b7bd8e,0 4px 0 #304938,0 6px 20px #ac885d55}.done .tray{display:none}.done #status{margin:20px auto 7px;font-family:serif;font-size:19px}.done .case{animation:finish .65s ease-out}.done .line strong{color:#ffe7a2}
+dialog{width:min(360px,92vw);border:1px solid #a39c81;border-radius:14px;color:var(--ink);background:var(--paper);padding:19px;box-shadow:0 10px 48px #2c352f33}dialog::backdrop{background:#28372c56} dialog h2{margin:0 0 14px;font-family:serif;font-size:22px}dialog label{display:block;margin:12px 0;font-size:14px}dialog select{max-width:100%;font:inherit;margin-top:5px}dialog input[type=range]{width:100%}dialog .actions{justify-content:flex-end;flex-wrap:wrap}dialog .actions button{min-height:38px}.divider{border-top:1px solid #cbc2aa;padding-top:10px}.storeWarning{color:#87451d}
+@keyframes settle{from{transform:translateY(-60%) scale(1.05)}70%{transform:translateY(-48%) scale(.99)}}@keyframes finish{40%{filter:brightness(1.12)}}@media(max-height:680px){main{padding-top:7px}.tray{margin-top:10px}.case{padding:9px}p{margin:4px 0 7px}.piece{height:36px}.line{padding-bottom:5px}}@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+</style>
+<main>
+<header><h1>色鉛筆の標本箱</h1><button class="plain" id="settings">設定</button></header>
+<p>色鉛筆を、同じ名前の溝へ。つかんで運ぶか、順にタップ。</p>
+<section class="case" aria-label="色鉛筆の収納ケース"><div class="line"><span>十二色の色見本</span><strong id="count">0 / 12</strong></div><div class="slots" id="slots"></div></section>
+<section class="tray" aria-label="片付ける色鉛筆"><div class="trayhead">机の上</div><div id="pile" class="pile"></div></section>
+<p id="status" aria-live="polite"></p><div class="actions"><button id="again" class="primary" hidden>もう一度あそぶ</button></div>
+<small id="warning" class="storeWarning"></small>
+</main>
+<dialog id="panel"><h2>あそびの設定</h2>
+<label><input type="checkbox" id="mute"> 効果音を消す</label>
+<label>音量 <output id="volumeText"></output><input type="range" id="volume" min="0" max="100"></label>
+<label class="divider">次のプレイの配置判定<br><select id="mode"><option value="B">B　同じ溝ならどこでも</option><option value="A">A　同じ溝の点線の間</option></select></label>
+<p>「最初から」で選んだ判定を適用します。鉛筆の並びは同じで、進行中の配置は消えます。</p>
+<details class="divider"><summary>再開コード</summary><p>プレビューでは再読み込みで進行が消えることがあります。下のコードを控えると、同じ配置に戻れます。</p><label>今の盤面のコード<input id="backup" readonly style="width:100%" onclick="this.select()"></label><label>復元するコード<input id="restoreCode" style="width:100%" autocomplete="off" spellcheck="false"></label><button class="plain" id="restore">このコードで再開</button><small id="invalid" role="status"></small></details><div class="actions"><button class="plain" id="export">操作記録を保存</button><button class="plain" id="reset">最初から</button><button class="primary" id="close">戻る</button></div></dialog>
+<script>
+'use strict';
+const colors=[['さくら','#e5a0a8'],['あんず','#e8ab73'],['あかね','#bc5860'],['やまぶき','#e0b241'],['すみれ','#9b85be'],['わかば','#a3b767'],['ぶどう','#946885'],['よもぎ','#768b68'],['そら','#80b7cf'],['くるみ','#a78364'],['あい','#617f9c'],['すみ','#606b68']];
+const $=id=>document.getElementById(id), key='iro-case-v1', N=colors.length;
+const version='1.0', validId=n=>Number.isInteger(n)&&n>=0&&n<N;
+const uniqueIds=a=>Array.isArray(a)&&a.every(validId)&&new Set(a).size===a.length;
+function newGame(mode){const order=colors.map((_,i)=>i);for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}return {mode,order,placed:[],round:Date.now(),started:false}}
+let game=newGame('B'),volume=45,mute=false,events=[],ctx,voice,selected=null,drag=null,ghost=null;
+try{const raw=JSON.parse(localStorage.getItem(key));if(raw){const g=raw.game;if(g&&['A','B'].includes(g.mode)&&uniqueIds(g.order)&&g.order.length===N&&uniqueIds(g.placed)&&Number.isFinite(g.round))game=g;
+if(Number.isFinite(raw.volume))volume=Math.min(100,Math.max(0,raw.volume));mute=raw.mute===true;if(Array.isArray(raw.events))events=raw.events.slice(-1500)}}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify({game,volume,mute,events}));$('warning').textContent=''}catch{$('warning').textContent='このブラウザでは途中保存を利用できません。'}}
+function log(type,detail={}){events.push({t:Date.now(),round:game.round,mode:game.mode,left:N-game.placed.length,type,...detail});if(events.length>1500)events.shift()}
+function unlock(){try{ctx??=new (window.AudioContext||window.webkitAudioContext)();voice??=ctx.createGain();if(!voice._linked){voice.connect(ctx.destination);voice._linked=true}voice.gain.value=mute?0:volume/100;if(ctx.state==='suspended')ctx.resume().catch(()=>{})}catch{}}
+function tone(kind,id=0){if(!ctx||!voice||mute||volume===0)return;const now=ctx.currentTime;
+const notes=kind==='finish'?[523,659,784]:kind==='pick'?[220]:[310+id*14,600+id*19];
+notes.forEach((freq,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=now+i*(kind==='finish'?.095:.025),d=kind==='finish'?.26:kind==='pick'?.046:.11;
+o.type=i===0?'triangle':'sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.83,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(i===0?.22:.11,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(voice);o.start(t);o.stop(t+d+.01);o.onended=()=>{o.disconnect();g.disconnect()}})}
+function pencil(id){const p=document.createElement('span');p.className='pencil';p.style.setProperty('--c',colors[id][1]);p.innerHTML='<span class="shaft"><span></span></span><i class="tip"></i>';p.querySelector('.shaft span').textContent=colors[id][0];return p}
+function select(id){selected=id;document.querySelectorAll('.selected,.target').forEach(e=>e.classList.remove('selected','target'));if(id===null)return;
+$('piece'+id).classList.add('selected');$('slot'+id).classList.add('target');$('status').textContent=colors[id][0]+'の溝へ'+(game.mode==='A'?'。点線の間で離そう':'');if(!game.started){game.started=true;log('start')}log('pick',{id});save();tone('pick')}
+function render(){const slots=$('slots'),pile=$('pile');slots.replaceChildren();pile.replaceChildren();selected=null;
+colors.forEach(([name,c],id)=>{const b=document.createElement('button');b.id='slot'+id;b.className='slot';b.dataset.id=id;b.style.setProperty('--c',c);b.setAttribute('aria-label',name+'の溝');const filled=game.placed.includes(id);
+if(filled){b.classList.add('filled');b.append(pencil(id));b.disabled=true}else{const label=document.createElement('span');label.className='label';label.innerHTML='<i class="dot"></i>';label.append(name);b.append(label);const mark=document.createElement('i');mark.className='mark';b.append(mark)}
+b.onclick=e=>{if(selected!==null){const r=b.getBoundingClientRect();place(selected,b,e.detail===0?r.x+r.width*.27:e.clientX,e.detail===0?'keyboard':'tap')}};slots.append(b)});
+game.order.forEach((id,i)=>{const b=document.createElement('button');b.className='piece';b.id='piece'+id;b.setAttribute('aria-label',colors[id][0]+'の色鉛筆');b.style.setProperty('--tilt',[-7,4,-3,6,-5,3][i%6]+'deg');b.append(pencil(id));b.disabled=game.placed.includes(id);if(b.disabled)b.classList.add('used');b.addEventListener('pointerdown',e=>begin(e,id));b.onclick=e=>{if(e.detail===0){unlock();select(id)}};pile.append(b)});
+const done=game.placed.length===N;document.body.classList.toggle('done',done);$('count').textContent=game.placed.length+' / '+N;$('again').hidden=!done;
+$('status').textContent=done?'十二色、きれいにそろいました。':game.placed.length===N-1?'あと1本。':game.placed.length?'残り'+(N-game.placed.length)+'本。':'好きな色から、ひとつずつ。'}
+function place(id,slot,x,input){const target=slot?Number(slot.dataset.id):-1;let reason='';if(target!==id)reason=target===-1?'outside':'other_slot';else if(game.mode==='A'){const r=slot.getBoundingClientRect(),f=(x-r.left)/r.width;if(f<.1||f>.44)reason='outside_mark'}
+if(reason){log('reject',{id,target,reason,input});save();$('status').textContent=reason==='outside_mark'?'同じ溝です。点線の間でもう一度。':reason==='other_slot'?'色の名前を合わせよう。':'机に戻しました。もう一度どうぞ。';return}
+if(game.placed.includes(id))return;game.placed.push(id);log('place',{id,input});const done=game.placed.length===N;if(done)log('finish');save();render();tone(done?'finish':'place',id)}
+function begin(e,id){if(drag||e.button!==0||!e.isPrimary)return;unlock();select(id);drag={id,pointer:e.pointerId,x:e.clientX,y:e.clientY,moving:false};e.currentTarget.setPointerCapture(e.pointerId)}
+function clearDrag(){ghost?.remove();ghost=null;drag=null}
+window.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pointer)return;if(!drag.moving&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+if(!ghost){drag.moving=true;ghost=document.createElement('span');ghost.className='ghost';ghost.append(pencil(drag.id));document.body.append(ghost)}
+ghost.style.left=(e.clientX-46)+'px';ghost.style.top=(e.clientY-26)+'px'});
+window.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pointer)return;const {id,moving}=drag;clearDrag();if(moving)place(id,document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot'),e.clientX,e.pointerType+'-drag')});
+function cancel(){if(!drag)return;log('cancel',{id:drag.id});clearDrag();select(null);save();$('status').textContent='机に戻しました。'}
+window.addEventListener('pointercancel',cancel);window.addEventListener('blur',cancel);
+function restart(mode,action){clearDrag();log(action);const previous=game.order;game=newGame(mode);if(action==='reset')game.order=previous;save();render()}
+function backup(){const mask=game.placed.reduce((v,id)=>v|(1<<id),0);
+return [game.mode,game.order.map(i=>i.toString(12)).join(''),mask.toString(36)].join('-').toUpperCase()}
+$('restore').onclick=()=>{const parts=/^([AB])-([0-9AB]{12})-([0-9A-Z]{1,3})$/.exec($('restoreCode').value.trim().toUpperCase());
+if(!parts){$('invalid').textContent=' コードを確認してください。';return}
+const order=Array.from(parts[2],c=>parseInt(c,12)),mask=parseInt(parts[3],36);
+if(!uniqueIds(order)||mask>=1<<N){$('invalid').textContent=' コードを確認してください。';return}
+clearDrag();log('restore_replace');game=newGame(parts[1]);game.order=order;game.placed=order.filter(id=>mask&(1<<id));game.started=game.placed.length>0;
+log('restore');save();render();$('panel').close()};
+$('settings').onclick=()=>{$('backup').value=backup();$('invalid').textContent='';$('restoreCode').value='';$('mute').checked=mute;$('volume').value=volume;$('volumeText').value=volume+'%';$('mode').value=game.mode;$('panel').showModal()};
+$('close').onclick=()=>$('panel').close();$('reset').onclick=()=>{restart($('mode').value,'reset');$('panel').close()};$('again').onclick=()=>restart(game.mode,'replay');
+$('mute').onchange=e=>{mute=e.target.checked;unlock();save();tone('place')};$('volume').oninput=e=>{volume=Number(e.target.value);$('volumeText').value=volume+'%';unlock();save()};$('volume').onchange=()=>tone('place');
+$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({version,events},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='pencil-case-session.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+render();if(game.placed.length>0&&game.placed.length<N){log('resume');save()}
+</script>
+</html>

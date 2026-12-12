@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STL Desk Viewer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: rgba(15, 23, 42, 0.78);
+      --panel-strong: rgba(15, 23, 42, 0.92);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #f87171;
+      --border: rgba(148, 163, 184, 0.22);
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.12), transparent 28%),
+        linear-gradient(180deg, #0b1020 0%, #111827 100%);
+      color: var(--text);
+      font-family: Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+    }
+
+    #app {
+      position: fixed;
+      inset: 0;
+    }
+
+    #canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .ui {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: grid;
+      grid-template-columns: minmax(280px, 1.3fr) minmax(220px, 0.9fr);
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .card {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .header {
+      padding: 16px 18px;
+    }
+
+    .title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type="file"] {
+      width: 100%;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    select, button {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.82);
+      color: var(--text);
+      padding: 10px 12px;
+      font: inherit;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .toolgroup {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .toolbtn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 12px;
+    }
+
+    .toolbtn.active {
+      border-color: rgba(56, 189, 248, 0.8);
+      background: rgba(8, 47, 73, 0.9);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.18) inset;
+    }
+
+    .toolbtn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 auto;
+    }
+
+    .mode-label {
+      grid-column: 1 / -1;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .row .danger {
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .hint {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .status {
+      padding: 16px 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .status h2 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .status-list {
+      display: grid;
+      gap: 8px;
+      max-height: 250px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.58);
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .item.active {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(8, 47, 73, 0.62);
+    }
+
+    .item-name {
+      font-size: 13px;
+      word-break: break-all;
+    }
+
+    .item-tag {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .dropzone {
+      position: absolute;
+      inset: 0;
+      border: 2px dashed transparent;
+      border-radius: 22px;
+      pointer-events: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .dropzone.active {
+      background: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .footer {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      pointer-events: none;
+      color: var(--muted);
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.48);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 14px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    @media (max-width: 900px) {
+      .ui {
+        grid-template-columns: 1fr;
+      }
+      .controls, .row {
+        grid-template-columns: 1fr;
+      }
+      .footer {
+        right: 16px;
+        left: 16px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="canvas"></canvas>
+    <div id="dropzone" class="dropzone"></div>
+
+    <div class="ui">
+      <div class="card header">
+        <div class="title">
+          <h1>STL Desk Viewer</h1>
+          <div class="subtitle">1枚のHTMLで完結</div>
+        </div>
+        <div class="subtitle">
+          複数のSTLを読み込んで、机の上に並べて、クリックで選択して自由に動かせます。
+        </div>
+
+        <div class="controls">
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="fileInput">STLファイルを追加</label>
+            <input id="fileInput" type="file" accept=".stl" multiple />
+          </div>
+
+          <div class="field">
+            <label for="transformMode">操作モード</label>
+            <div class="toolgroup" id="transformMode">
+              <button type="button" class="toolbtn active" data-mode="translate" title="移動">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3" />
+                </svg>
+                <span>移動</span>
+              </button>
+              <button type="button" class="toolbtn" data-mode="rotate" title="回転">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-3-6.7" />
+                  <path d="M21 3v6h-6" />
+                </svg>
+                <span>回転</span>
+              </button>
+              <button type="button" class="toolbtn" data-mode="scale" title="拡大/縮小">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 20h16M4 4h16M8 8l8 8M16 8l-8 8" />
+                </svg>
+                <span>拡縮</span>
+              </button>
+            </div>
+            <div class="mode-label">軸ハンドルをドラッグして操作</div>
+          </div>
+
+          <div class="field">
+            <label for="selectedLabel">選択中</label>
+            <div id="selectedLabel" style="padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:rgba(15,23,42,0.82);color:var(--text);font-size:12px;">なし</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button id="resetCamera">カメラを戻す</button>
+          <button id="fitView">全体を表示</button>
+          <button id="deleteSelected" class="danger">選択を削除</button>
+        </div>
+
+        <div class="hint">
+          使い方: STLをまとめて選ぶか、ここにドラッグ&ドロップ。<br />
+          モデルをクリックすると選択され、ドラッグで移動できます。右ドラッグで視点回転、ホイールでズーム。
+        </div>
+      </div>
+
+      <div class="card status">
+        <h2>読み込んだSTL</h2>
+        <div id="statusList" class="status-list"></div>
+      </div>
+    </div>
+
+    <div class="footer" id="footerStatus">STLを読み込んでください。</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const fileInput = document.getElementById('fileInput');
+    const transformMode = document.getElementById('transformMode');
+    const selectedLabel = document.getElementById('selectedLabel');
+    const statusList = document.getElementById('statusList');
+    const footerStatus = document.getElementById('footerStatus');
+    const resetCameraBtn = document.getElementById('resetCamera');
+    const fitViewBtn = document.getElementById('fitView');
+    const deleteSelectedBtn = document.getElementById('deleteSelected');
+    const dropzone = document.getElementById('dropzone');
+
+    const TAU = Math.PI * 2;
+    const deskTopY = 0.9;
+    const deskHalfW = 31.6;
+    const deskHalfD = 15.6;
+
+    const state = {
+      objects: [],
+      selectedId: null,
+      nextPlacementIndex: 0,
+      mode: 'translate',
+      camera: {
+        target: { x: 0, y: 2.0, z: 0 },
+        yaw: Math.PI * 0.9,
+        pitch: 0.52,
+        radius: 28,
+      },
+      pointer: { x: 0, y: 0 },
+      hover: null,
+      drag: null,
+      gizmoHandles: [],
+      needsRender: true,
+    };
+
+    function uid() {
+      return (crypto.randomUUID && crypto.randomUUID()) || `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function makeColor(index) {
+      const palette = ['#38bdf8', '#22c55e', '#f59e0b', '#f472b6', '#a78bfa', '#34d399', '#fb7185', '#60a5fa'];
+      return palette[index % palette.length];
+    }
+
+    function setFooter(text) {
+      footerStatus.textContent = text;
+    }
+
+    function markDirty() {
+      state.needsRender = true;
+    }
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+      markDirty();
+    }
+
+    function v3(x = 0, y = 0, z = 0) {
+      return { x, y, z };
+    }
+
+    function add3(a, b) {
+      return v3(a.x + b.x, a.y + b.y, a.z + b.z);
+    }
+
+    function sub3(a, b) {
+      return v3(a.x - b.x, a.y - b.y, a.z - b.z);
+    }
+
+    function mul3(a, s) {
+      return v3(a.x * s, a.y * s, a.z * s);
+    }
+
+    function dot3(a, b) {
+      return a.x * b.x + a.y * b.y + a.z * b.z;
+    }
+
+    function cross3(a, b) {
+      return v3(
+        a.y * b.z - a.z * b.y,
+        a.z * b.x - a.x * b.z,
+        a.x * b.y - a.y * b.x
+      );
+    }
+
+    function length3(a) {
+      return Math.hypot(a.x, a.y, a.z);
+    }
+
+    function normalize3(a) {
+      const len = length3(a) || 1;
+      return v3(a.x / len, a.y / len, a.z / len);
+    }
+
+    function rotateX(p, angle) {
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      return v3(p.x, p.y * c - p.z * s, p.y * s + p.z * c);
+    }
+
+    function rotateY(p, angle) {
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      return v3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c);
+    }
+
+    function rotateZ(p, angle) {
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      return v3(p.x * c - p.y * s, p.x * s + p.y * c, p.z);
+    }
+
+    function rotateVectorByEuler(vector, rotation) {
+      let q = v3(vector.x, vector.y, vector.z);
+      q = rotateX(q, rotation.x);
+      q = rotateY(q, rotation.y);
+      q = rotateZ(q, rotation.z);
+      return q;
+    }
+
+    function getObjectAxes(obj) {
+      return {
+        x: normalize3(rotateVectorByEuler(v3(1, 0, 0), obj.rotation)),
+        y: normalize3(rotateVectorByEuler(v3(0, 1, 0), obj.rotation)),
+        z: normalize3(rotateVectorByEuler(v3(0, 0, 1), obj.rotation)),
+      };
+    }
+
+    function getObjectCenter(obj) {
+      return v3(obj.position.x, obj.position.y, obj.position.z);
+    }
+
+    function axisColor(axis) {
+      if (axis === 'x') return '#ef4444';
+      if (axis === 'y') return '#22c55e';
+      if (axis === 'z') return '#3b82f6';
+      return '#e2e8f0';
+    }
+
+    function projectOntoPlane(vector, normal) {
+      const n = normalize3(normal);
+      return sub3(vector, mul3(n, dot3(vector, n)));
+    }
+
+    function lineDistance2D(px, py, ax, ay, bx, by) {
+      const dx = bx - ax;
+      const dy = by - ay;
+      const lenSq = dx * dx + dy * dy || 1;
+      const t = clamp(((px - ax) * dx + (py - ay) * dy) / lenSq, 0, 1);
+      const x = ax + dx * t;
+      const y = ay + dy * t;
+      return { dist: Math.hypot(px - x, py - y), t, x, y };
+    }
+
+    function applyTransform(p, object) {
+      let q = mul3(p, object.scale);
+      q = rotateX(q, object.rotation.x);
+      q = rotateY(q, object.rotation.y);
+      q = rotateZ(q, object.rotation.z);
+      return add3(q, object.position);
+    }
+
+    function cameraPosition() {
+      const { target, yaw, pitch, radius } = state.camera;
+      const cp = Math.cos(pitch);
+      return v3(
+        target.x + Math.sin(yaw) * cp * radius,
+        target.y + Math.sin(pitch) * radius,
+        target.z + Math.cos(yaw) * cp * radius
+      );
+    }
+
+    function cameraBasis() {
+      const eye = cameraPosition();
+      const target = state.camera.target;
+      const forward = normalize3(sub3(target, eye));
+      const worldUp = v3(0, 1, 0);
+      let right = cross3(forward, worldUp);
+      if (length3(right) < 1e-6) right = v3(1, 0, 0);
+      right = normalize3(right);
+      const up = normalize3(cross3(right, forward));
+      return { eye, target, forward, right, up };
+    }
+
+    function worldToCamera(point, basis) {
+      const rel = sub3(point, basis.eye);
+      return v3(dot3(rel, basis.right), dot3(rel, basis.up), dot3(rel, basis.forward));
+    }
+
+    function project(point, basis) {
+      const cameraPoint = worldToCamera(point, basis);
+      if (cameraPoint.z <= 0.01) return null;
+      const fov = 55 * Math.PI / 180;
+      const scale = 1 / Math.tan(fov / 2);
+      const aspect = canvas.width / canvas.height;
+      return {
+        x: (cameraPoint.x * scale / aspect) / cameraPoint.z,
+        y: (cameraPoint.y * scale) / cameraPoint.z,
+        z: cameraPoint.z,
+        cameraPoint,
+      };
+    }
+
+    function pointerToRay(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const y = -(((clientY - rect.top) / rect.height) * 2 - 1);
+      const basis = cameraBasis();
+      const fov = 55 * Math.PI / 180;
+      const tan = Math.tan(fov / 2);
+      const aspect = rect.width / rect.height;
+      const dir = normalize3(add3(
+        add3(mul3(basis.right, x * tan * aspect), mul3(basis.up, y * tan)),
+        basis.forward
+      ));
+      return { origin: basis.eye, dir, basis, ndc: { x, y } };
+    }
+
+    function rayPlaneIntersection(ray, planePointOrY, planeNormal = v3(0, 1, 0)) {
+      if (typeof planePointOrY === 'number') {
+        const denom = ray.dir.y;
+        if (Math.abs(denom) < 1e-6) return null;
+        const t = (planePointOrY - ray.origin.y) / denom;
+        if (t < 0) return null;
+        return add3(ray.origin, mul3(ray.dir, t));
+      }
+      const normal = normalize3(planeNormal);
+      const denom = dot3(ray.dir, normal);
+      if (Math.abs(denom) < 1e-6) return null;
+      const t = dot3(sub3(planePointOrY, ray.origin), normal) / denom;
+      if (t < 0) return null;
+      return add3(ray.origin, mul3(ray.dir, t));
+    }
+
+    function rayTriangleIntersection(ray, a, b, c) {
+      const eps = 1e-6;
+      const edge1 = sub3(b, a);
+      const edge2 = sub3(c, a);
+      const h = cross3(ray.dir, edge2);
+      const det = dot3(edge1, h);
+      if (det > -eps && det < eps) return null;
+      const invDet = 1 / det;
+      const s = sub3(ray.origin, a);
+      const u = invDet * dot3(s, h);
+      if (u < 0 || u > 1) return null;
+      const q = cross3(s, edge1);
+      const v = invDet * dot3(ray.dir, q);
+      if (v < 0 || u + v > 1) return null;
+      const t = invDet * dot3(edge2, q);
+      if (t > eps) return t;
+      return null;
+    }
+
+    function boundsFromVertices(vertices) {
+      const min = v3(Infinity, Infinity, Infinity);
+      const max = v3(-Infinity, -Infinity, -Infinity);
+      for (const p of vertices) {
+        min.x = Math.min(min.x, p.x);
+        min.y = Math.min(min.y, p.y);
+        min.z = Math.min(min.z, p.z);
+        max.x = Math.max(max.x, p.x);
+        max.y = Math.max(max.y, p.y);
+        max.z = Math.max(max.z, p.z);
+      }
+      return { min, max, size: sub3(max, min), center: mul3(add3(min, max), 0.5) };
+    }
+
+    function normalizeModel(model) {
+      const all = model.vertices;
+      const box = boundsFromVertices(all);
+      const maxAxis = Math.max(box.size.x, box.size.y, box.size.z) || 1;
+      const scale = 4 / maxAxis;
+      for (const p of model.vertices) {
+        p.x = (p.x - box.center.x) * scale;
+        p.y = (p.y - box.center.y) * scale;
+        p.z = (p.z - box.center.z) * scale;
+      }
+      model.localBounds = {
+        min: mul3(sub3(box.min, box.center), scale),
+        max: mul3(sub3(box.max, box.center), scale),
+        size: mul3(box.size, scale),
+      };
+      model.halfHeight = model.localBounds.size.y * 0.5;
+    }
+
+    function makeModelFromSTL(textOrBuffer, fileName) {
+      let geometry;
+      if (typeof textOrBuffer === 'string' && /\bfacet\b/i.test(textOrBuffer)) {
+        geometry = parseAsciiStl(textOrBuffer);
+      } else {
+        geometry = parseBinaryOrAscii(textOrBuffer);
+      }
+      normalizeModel(geometry);
+      return {
+        id: uid(),
+        name: fileName,
+        color: makeColor(state.objects.length),
+        vertices: geometry.vertices,
+        faces: geometry.faces,
+        position: v3(0, deskTopY + geometry.halfHeight, 0),
+        rotation: v3(0, 0, 0),
+        scale: 1,
+        halfHeight: geometry.halfHeight,
+        localBounds: geometry.localBounds,
+      };
+    }
+
+    function parseAsciiStl(text) {
+      const vertices = [];
+      const faces = [];
+      const map = new Map();
+      const lines = text.split(/\r?\n/);
+      let current = [];
+      function key(p) {
+        return `${p.x},${p.y},${p.z}`;
+      }
+      function getIndex(p) {
+        const k = key(p);
+        if (map.has(k)) return map.get(k);
+        const idx = vertices.length;
+        vertices.push(v3(p.x, p.y, p.z));
+        map.set(k, idx);
+        return idx;
+      }
+      for (const line of lines) {
+        const m = line.trim().match(/^vertex\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)/i);
+        if (m) {
+          current.push(v3(Number(m[1]), Number(m[2]), Number(m[3])));
+          if (current.length === 3) {
+            faces.push([getIndex(current[0]), getIndex(current[1]), getIndex(current[2])]);
+            current = [];
+          }
+        }
+      }
+      return { vertices, faces };
+    }
+
+    function parseBinaryOrAscii(buffer) {
+      const view = buffer instanceof ArrayBuffer ? new DataView(buffer) : new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+      const u8 = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+      const text = new TextDecoder().decode(u8.slice(0, Math.min(u8.length, 1024)));
+      const maybeAscii = /^\s*solid\b/i.test(text) && /facet\s+normal/i.test(text);
+      if (maybeAscii) return parseAsciiStl(new TextDecoder().decode(u8));
+      const faceCount = view.getUint32(80, true);
+      const expected = 84 + faceCount * 50;
+      if (expected <= view.byteLength) {
+        return parseBinaryStl(view);
+      }
+      return parseAsciiStl(new TextDecoder().decode(u8));
+    }
+
+    function parseBinaryStl(view) {
+      const vertices = [];
+      const faces = [];
+      const map = new Map();
+      const faceCount = view.getUint32(80, true);
+      let offset = 84;
+      function key(p) {
+        return `${p.x},${p.y},${p.z}`;
+      }
+      function getIndex(p) {
+        const k = key(p);
+        if (map.has(k)) return map.get(k);
+        const idx = vertices.length;
+        vertices.push(v3(p.x, p.y, p.z));
+        map.set(k, idx);
+        return idx;
+      }
+      for (let i = 0; i < faceCount; i++) {
+        offset += 12;
+        const a = v3(view.getFloat32(offset, true), view.getFloat32(offset + 4, true), view.getFloat32(offset + 8, true));
+        const b = v3(view.getFloat32(offset + 12, true), view.getFloat32(offset + 16, true), view.getFloat32(offset + 20, true));
+        const c = v3(view.getFloat32(offset + 24, true), view.getFloat32(offset + 28, true), view.getFloat32(offset + 32, true));
+        faces.push([getIndex(a), getIndex(b), getIndex(c)]);
+        offset += 36 + 2;
+      }
+      return { vertices, faces };
+    }
+
+    function placeObject(object) {
+      const spacing = 7;
+      const col = state.nextPlacementIndex % 4;
+      const row = Math.floor(state.nextPlacementIndex / 4);
+      object.position.x = (col - 1.5) * spacing;
+      object.position.z = row * spacing * 0.85;
+      object.position.y = deskTopY + object.halfHeight * object.scale;
+      state.nextPlacementIndex += 1;
+    }
+
+    function updateSelectedLabel() {
+      selectedLabel.textContent = state.selectedId ? (selectedObject()?.name || '選択中') : 'なし';
+    }
+
+    function selectedObject() {
+      return state.objects.find((o) => o.id === state.selectedId) || null;
+    }
+
+    function rebuildStatusList() {
+      statusList.innerHTML = '';
+      for (const obj of state.objects) {
+        const row = document.createElement('div');
+        row.className = `item${obj.id === state.selectedId ? ' active' : ''}`;
+        row.dataset.id = obj.id;
+
+        const name = document.createElement('div');
+        name.className = 'item-name';
+        name.textContent = obj.name;
+
+        const tag = document.createElement('div');
+        tag.className = 'item-tag';
+        tag.textContent = `x:${obj.position.x.toFixed(1)} y:${obj.position.y.toFixed(1)} z:${obj.position.z.toFixed(1)}`;
+
+        row.appendChild(name);
+        row.appendChild(tag);
+        row.addEventListener('click', () => selectObject(obj.id));
+        statusList.appendChild(row);
+      }
+    }
+
+    function selectObject(id) {
+      state.selectedId = id;
+      const obj = selectedObject();
+      if (obj) {
+        setFooter(`${obj.name} を選択中`);
+      } else {
+        setFooter('選択解除');
+      }
+      updateSelectedLabel();
+      rebuildStatusList();
+      markDirty();
+    }
+
+    function addObjectFromArrayBuffer(buffer, fileName) {
+      const model = makeModelFromSTL(buffer, fileName);
+      placeObject(model);
+      state.objects.push(model);
+      selectObject(model.id);
+      setFooter(`${fileName} を追加しました`);
+      fitAllObjects(true);
+      rebuildStatusList();
+    }
+
+    function loadFiles(fileList) {
+      const files = [...fileList].filter((file) => file.name.toLowerCase().endsWith('.stl'));
+      if (!files.length) {
+        setFooter('STLファイルが見つかりませんでした。');
+        return;
+      }
+      for (const file of files) {
+        const reader = new FileReader();
+        reader.onload = () => addObjectFromArrayBuffer(reader.result, file.name);
+        reader.onerror = () => setFooter(`${file.name} の読み込みに失敗しました`);
+        reader.readAsArrayBuffer(file);
+      }
+    }
+
+    function deleteSelected() {
+      const obj = selectedObject();
+      if (!obj) return;
+      const index = state.objects.findIndex((o) => o.id === obj.id);
+      if (index >= 0) state.objects.splice(index, 1);
+      state.selectedId = null;
+      setFooter('選択を削除しました');
+      if (state.objects.length) selectObject(state.objects[state.objects.length - 1].id);
+      updateSelectedLabel();
+      rebuildStatusList();
+      fitAllObjects(true);
+      markDirty();
+    }
+
+    function fitAllObjects(keepTarget = false) {
+      if (!state.objects.length) {
+        state.camera.target = { x: 0, y: 2.0, z: 0 };
+        state.camera.yaw = Math.PI * 0.9;
+        state.camera.pitch = 0.52;
+        state.camera.radius = 28;
+        markDirty();
+        return;
+      }
+      const xs = [];
+      const ys = [];
+      const zs = [];
+      for (const obj of state.objects) {
+        const b = transformedBounds(obj);
+        xs.push(b.min.x, b.max.x);
+        ys.push(b.min.y, b.max.y);
+        zs.push(b.min.z, b.max.z);
+      }
+      const min = v3(Math.min(...xs), Math.min(...ys), Math.min(...zs));
+      const max = v3(Math.max(...xs), Math.max(...ys), Math.max(...zs));
+      const center = mul3(add3(min, max), 0.5);
+      const size = sub3(max, min);
+      state.camera.target = { x: center.x, y: Math.max(center.y, 2.0), z: center.z };
+      state.camera.radius = Math.max(Math.max(size.x, size.z) * 1.2, 18);
+      state.camera.pitch = clamp(0.48 + size.y * 0.01, 0.28, 0.9);
+      if (!keepTarget) state.camera.yaw = Math.PI * 0.9;
+      markDirty();
+    }
+
+    function resetCamera() {
+      state.camera.target = { x: 0, y: 2.0, z: 0 };
+      state.camera.yaw = Math.PI * 0.9;
+      state.camera.pitch = 0.52;
+      state.camera.radius = 28;
+      setFooter('カメラを初期位置に戻しました');
+      markDirty();
+    }
+
+    function transformedBounds(obj) {
+      const points = obj.vertices.map((p) => applyTransform(p, obj));
+      const min = v3(Infinity, Infinity, Infinity);
+      const max = v3(-Infinity, -Infinity, -Infinity);
+      for (const p of points) {
+        min.x = Math.min(min.x, p.x);
+        min.y = Math.min(min.y, p.y);
+        min.z = Math.min(min.z, p.z);
+        max.x = Math.max(max.x, p.x);
+        max.y = Math.max(max.y, p.y);
+        max.z = Math.max(max.z, p.z);
+      }
+      return { min, max };
+    }
+
+    function objectAtRay(ray) {
+      let best = null;
+      let bestT = Infinity;
+      for (const obj of state.objects) {
+        for (const face of obj.faces) {
+          const a = applyTransform(obj.vertices[face[0]], obj);
+          const b = applyTransform(obj.vertices[face[1]], obj);
+          const c = applyTransform(obj.vertices[face[2]], obj);
+          const t = rayTriangleIntersection(ray, a, b, c);
+          if (t != null && t < bestT) {
+            bestT = t;
+            best = obj;
+          }
+        }
+      }
+      return best;
+    }
+
+    function screenPoint(ray, point) {
+      const basis = ray.basis;
+      const p = worldToCamera(point, basis);
+      if (p.z <= 0.01) return null;
+      const fov = 55 * Math.PI / 180;
+      const scale = 1 / Math.tan(fov / 2);
+      const aspect = canvas.width / canvas.height;
+      return {
+        x: (p.x * scale / aspect) / p.z,
+        y: (p.y * scale) / p.z,
+        z: p.z,
+      };
+    }
+
+    function drawPolygon(points, fill, stroke, alpha = 1) {
+      if (points.length < 3) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+      ctx.closePath();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function renderDesk(basis) {
+      const view = [];
+      const floorY = 0;
+      const topY = deskTopY;
+      const h = 0.75;
+      const deskVerts = {
+        a: v3(-deskHalfW, floorY, -deskHalfD),
+        b: v3(deskHalfW, floorY, -deskHalfD),
+        c: v3(deskHalfW, floorY, deskHalfD),
+        d: v3(-deskHalfW, floorY, deskHalfD),
+        e: v3(-deskHalfW, topY, -deskHalfD),
+        f: v3(deskHalfW, topY, -deskHalfD),
+        g: v3(deskHalfW, topY, deskHalfD),
+        h: v3(-deskHalfW, topY, deskHalfD),
+        i: v3(-deskHalfW, topY + h, -deskHalfD),
+        j: v3(deskHalfW, topY + h, -deskHalfD),
+        k: v3(deskHalfW, topY + h, deskHalfD),
+        l: v3(-deskHalfW, topY + h, deskHalfD),
+      };
+      const quads = [
+        [deskVerts.a, deskVerts.b, deskVerts.c, deskVerts.d, '#172033'],
+        [deskVerts.e, deskVerts.f, deskVerts.g, deskVerts.h, '#3b4b63'],
+        [deskVerts.e, deskVerts.f, deskVerts.j, deskVerts.i, '#2f3d54'],
+        [deskVerts.f, deskVerts.g, deskVerts.k, deskVerts.j, '#263246'],
+        [deskVerts.g, deskVerts.h, deskVerts.l, deskVerts.k, '#334155'],
+        [deskVerts.h, deskVerts.e, deskVerts.i, deskVerts.l, '#223044'],
+      ];
+      for (const [p1, p2, p3, p4, color] of quads) {
+        const pts = [p1, p2, p3, p4].map((p) => projectToScreen(p, basis)).filter(Boolean);
+        if (pts.length === 4) {
+          drawPolygon(pts, color, 'rgba(255,255,255,0.06)', 1);
+        }
+      }
+
+      const gridColor = 'rgba(148,163,184,0.16)';
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      for (let i = -16; i <= 16; i++) {
+        const x = (i / 16) * deskHalfW;
+        const p1 = projectToScreen(v3(x, topY + 0.01, -deskHalfD), basis);
+        const p2 = projectToScreen(v3(x, topY + 0.01, deskHalfD), basis);
+        if (p1 && p2) {
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+      }
+      for (let i = -8; i <= 8; i++) {
+        const z = (i / 8) * deskHalfD;
+        const p1 = projectToScreen(v3(-deskHalfW, topY + 0.01, z), basis);
+        const p2 = projectToScreen(v3(deskHalfW, topY + 0.01, z), basis);
+        if (p1 && p2) {
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function projectToScreen(point, basis) {
+      const p = project(point, basis);
+      if (!p) return null;
+      const sx = canvas.width * 0.5 + p.x * canvas.width * 0.45;
+      const sy = canvas.height * 0.5 - p.y * canvas.height * 0.45;
+      return { x: sx, y: sy, z: p.z, cameraPoint: p.cameraPoint, world: point };
+    }
+
+    function renderObject(obj, basis) {
+      const triangles = [];
+      for (const face of obj.faces) {
+        const a = applyTransform(obj.vertices[face[0]], obj);
+        const b = applyTransform(obj.vertices[face[1]], obj);
+        const c = applyTransform(obj.vertices[face[2]], obj);
+        const pa = projectToScreen(a, basis);
+        const pb = projectToScreen(b, basis);
+        const pc = projectToScreen(c, basis);
+        if (!pa || !pb || !pc) continue;
+        const ab = sub3(b, a);
+        const ac = sub3(c, a);
+        const normal = normalize3(cross3(ab, ac));
+        const lightDir = normalize3(v3(0.4, 1.0, 0.55));
+        const brightness = clamp(0.18 + Math.max(0, dot3(normal, lightDir)) * 0.78, 0.12, 1);
+        const depth = (pa.z + pb.z + pc.z) / 3;
+        triangles.push({
+          pts: [pa, pb, pc],
+          depth,
+          brightness,
+        });
+      }
+      triangles.sort((a, b) => b.depth - a.depth);
+      for (const tri of triangles) {
+        const base = hexToRgb(obj.color);
+        const fill = `rgb(${Math.round(base.r * tri.brightness)}, ${Math.round(base.g * tri.brightness)}, ${Math.round(base.b * tri.brightness)})`;
+        const stroke = obj.id === state.selectedId ? 'rgba(255,255,255,0.95)' : 'rgba(0,0,0,0.18)';
+        drawPolygon(tri.pts, fill, stroke, 1);
+      }
+    }
+
+    function hexToRgb(hex) {
+      const n = Number.parseInt(hex.slice(1), 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function drawHandleCircle(point, color, radius, basis, fillAlpha = 1) {
+      const p = projectToScreen(point, basis);
+      if (!p) return null;
+      ctx.save();
+      ctx.globalAlpha = fillAlpha;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, TAU);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.stroke();
+      ctx.restore();
+      return p;
+    }
+
+    function drawAxisLabel(text, point, basis, color) {
+      const p = projectToScreen(point, basis);
+      if (!p) return;
+      ctx.save();
+      ctx.font = 'bold 12px Inter, Hiragino Kaku Gothic ProN, Yu Gothic, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const padX = 8;
+      const padY = 5;
+      const textW = ctx.measureText(text).width;
+      const boxW = textW + padX * 2;
+      const boxH = 20;
+      ctx.fillStyle = 'rgba(15,23,42,0.88)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(p.x - boxW / 2, p.y - boxH / 2, boxW, boxH, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.fillText(text, p.x, p.y + 0.5);
+      ctx.restore();
+    }
+
+    function drawSelectionOutline(obj, basis) {
+      const bounds = transformedBounds(obj);
+      const corners = [
+        v3(bounds.min.x, bounds.min.y, bounds.min.z),
+        v3(bounds.max.x, bounds.min.y, bounds.min.z),
+        v3(bounds.max.x, bounds.max.y, bounds.min.z),
+        v3(bounds.min.x, bounds.max.y, bounds.min.z),
+        v3(bounds.min.x, bounds.min.y, bounds.max.z),
+        v3(bounds.max.x, bounds.min.y, bounds.max.z),
+        v3(bounds.max.x, bounds.max.y, bounds.max.z),
+        v3(bounds.min.x, bounds.max.y, bounds.max.z),
+      ];
+      const edges = [
+        [0, 1], [1, 2], [2, 3], [3, 0],
+        [4, 5], [5, 6], [6, 7], [7, 4],
+        [0, 4], [1, 5], [2, 6], [3, 7],
+      ];
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56,189,248,0.85)';
+      ctx.lineWidth = 2;
+      for (const [i, j] of edges) {
+        const a = projectToScreen(corners[i], basis);
+        const b = projectToScreen(corners[j], basis);
+        if (!a || !b) continue;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawGizmo(obj, basis) {
+      const center = getObjectCenter(obj);
+      const axes = getObjectAxes(obj);
+      const scale = Math.max(obj.halfHeight * obj.scale * 1.65, 3.5);
+      const centerP = projectToScreen(center, basis);
+      if (!centerP) return;
+
+      state.gizmoHandles = [];
+      const interactionType = state.mode === 'rotate' ? 'rotate' : 'translate';
+      const handles = [
+        { axis: 'x', world: add3(center, mul3(axes.x, scale)), type: interactionType, color: axisColor('x') },
+        { axis: 'y', world: add3(center, mul3(axes.y, scale)), type: interactionType, color: axisColor('y') },
+        { axis: 'z', world: add3(center, mul3(axes.z, scale)), type: interactionType, color: axisColor('z') },
+      ];
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.font = 'bold 12px Inter, Hiragino Kaku Gothic ProN, Yu Gothic, sans-serif';
+
+      for (const handle of handles) {
+        const endP = projectToScreen(handle.world, basis);
+        if (!endP) continue;
+        const hover = state.hover?.kind === 'gizmo' && state.hover.axis === handle.axis && state.hover.type === handle.type;
+        const active = state.drag?.kind === 'gizmo' && state.drag.axis === handle.axis && state.drag.type === handle.type;
+        const alpha = active ? 1 : hover ? 0.95 : 0.78;
+        ctx.strokeStyle = handle.color;
+        ctx.lineWidth = active ? 4 : 2.4;
+        ctx.beginPath();
+        ctx.moveTo(centerP.x, centerP.y);
+        ctx.lineTo(endP.x, endP.y);
+        ctx.stroke();
+        ctx.fillStyle = handle.color;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(endP.x, endP.y, active ? 8 : 6.5, 0, TAU);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        drawAxisLabel(handle.axis.toUpperCase(), add3(handle.world, mul3(axes[handle.axis], 0.55)), basis, handle.color);
+        state.gizmoHandles.push({
+          kind: 'gizmo',
+          type: handle.type,
+          axis: handle.axis,
+          x: endP.x,
+          y: endP.y,
+          world: handle.world,
+          axisVector: axes[handle.axis],
+        });
+      }
+
+      if (interactionType === 'translate') {
+        const centerActive = state.hover?.kind === 'gizmo' && state.hover.axis === 'free';
+        ctx.fillStyle = centerActive ? '#f8fafc' : 'rgba(248,250,252,0.82)';
+        ctx.beginPath();
+        ctx.arc(centerP.x, centerP.y, 7, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(15,23,42,0.9)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        state.gizmoHandles.push({
+          kind: 'gizmo',
+          type: 'translate',
+          axis: 'free',
+          x: centerP.x,
+          y: centerP.y,
+          world: center,
+          axisVector: null,
+        });
+      }
+
+      ctx.restore();
+    }
+
+    function drawHud(basis) {
+      const selected = selectedObject();
+      if (!selected) return;
+      drawSelectionOutline(selected, basis);
+      drawGizmo(selected, basis);
+    }
+
+    function render() {
+      state.needsRender = false;
+      const basis = cameraBasis();
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, '#0b1020');
+      gradient.addColorStop(1, '#111827');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(56,189,248,0.08)';
+      ctx.beginPath();
+      ctx.arc(canvas.width * 0.15, canvas.height * 0.12, Math.min(canvas.width, canvas.height) * 0.28, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(34,197,94,0.06)';
+      ctx.beginPath();
+      ctx.arc(canvas.width * 0.85, canvas.height * 0.85, Math.min(canvas.width, canvas.height) * 0.24, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+
+      renderDesk(basis);
+
+      const drawOrder = [...state.objects].map((obj) => {
+        const b = transformedBounds(obj);
+        const center = mul3(add3(b.min, b.max), 0.5);
+        const proj = project(center, basis);
+        return { obj, depth: proj ? proj.z : Infinity };
+      }).sort((a, b) => b.depth - a.depth);
+
+      for (const { obj } of drawOrder) renderObject(obj, basis);
+      drawHud(basis);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(226,232,240,0.84)';
+      ctx.font = `${Math.max(12, Math.round(canvas.width / 140))}px Inter, Hiragino Kaku Gothic ProN, Yu Gothic, sans-serif`;
+      ctx.fillText('ドラッグで視点回転 / ホイールでズーム / STLを追加すると机の上に配置されます', 20 * (canvas.width / window.innerWidth), canvas.height - 22 * (canvas.height / window.innerHeight));
+      ctx.restore();
+    }
+
+    function startGizmoDrag(handle, obj, ray, clientX, clientY) {
+      const center = getObjectCenter(obj);
+      const basis = ray.basis;
+
+      if (handle.type === 'translate') {
+        const axisVec = handle.axis === 'free' ? null : getObjectAxes(obj)[handle.axis];
+        if (!axisVec) {
+          const planeHit = rayPlaneIntersection(ray, deskTopY + obj.halfHeight * obj.scale);
+          if (!planeHit) return null;
+          return {
+            kind: 'gizmo',
+            type: 'translate',
+            axis: 'free',
+            objectId: obj.id,
+            startPointer: { x: clientX, y: clientY },
+            startPosition: v3(obj.position.x, obj.position.y, obj.position.z),
+            startHit: planeHit,
+          };
+        }
+        let planeNormal = cross3(axisVec, basis.forward);
+        if (length3(planeNormal) < 1e-5) planeNormal = cross3(axisVec, basis.up);
+        if (length3(planeNormal) < 1e-5) planeNormal = basis.up;
+        planeNormal = normalize3(planeNormal);
+        const startHit = rayPlaneIntersection(ray, center, planeNormal);
+        if (!startHit) return null;
+        return {
+          kind: 'gizmo',
+          type: 'translate',
+          axis: handle.axis,
+          objectId: obj.id,
+          axisVector: axisVec,
+          planeNormal,
+          startPointer: { x: clientX, y: clientY },
+          startPosition: v3(obj.position.x, obj.position.y, obj.position.z),
+          startHit,
+        };
+      }
+
+      if (handle.type === 'rotate') {
+        const axisVec = getObjectAxes(obj)[handle.axis];
+        const planeHit = rayPlaneIntersection(ray, center, axisVec);
+        if (!planeHit) return null;
+        const startVec = projectOntoPlane(sub3(planeHit, center), axisVec);
+        if (length3(startVec) < 1e-5) return null;
+        return {
+          kind: 'gizmo',
+          type: 'rotate',
+          axis: handle.axis,
+          objectId: obj.id,
+          axisVector: axisVec,
+          startRotation: v3(obj.rotation.x, obj.rotation.y, obj.rotation.z),
+          startHit: planeHit,
+          startVec: normalize3(startVec),
+          center,
+        };
+      }
+
+      return null;
+    }
+
+    function updateGizmoDrag(drag, ray, clientX, clientY) {
+      const obj = state.objects.find((o) => o.id === drag.objectId);
+      if (!obj) return;
+      const center = getObjectCenter(obj);
+
+      if (drag.type === 'translate') {
+        if (drag.axis === 'free') {
+          const hit = rayPlaneIntersection(ray, deskTopY + obj.halfHeight * obj.scale);
+          if (!hit) return;
+          obj.position.x = clamp(drag.startPosition.x + (hit.x - drag.startHit.x), -deskHalfW + 3, deskHalfW - 3);
+          obj.position.z = clamp(drag.startPosition.z + (hit.z - drag.startHit.z), -deskHalfD + 3, deskHalfD - 3);
+          obj.position.y = deskTopY + obj.halfHeight * obj.scale;
+        } else {
+          const hit = rayPlaneIntersection(ray, center, drag.planeNormal);
+          if (!hit) return;
+          const delta = dot3(sub3(hit, drag.startHit), drag.axisVector);
+          const next = add3(drag.startPosition, mul3(drag.axisVector, delta));
+          obj.position.x = next.x;
+          obj.position.y = next.y;
+          obj.position.z = next.z;
+        }
+      } else if (drag.type === 'rotate') {
+        const hit = rayPlaneIntersection(ray, center, drag.axisVector);
+        if (!hit) return;
+        const currentVec = projectOntoPlane(sub3(hit, center), drag.axisVector);
+        if (length3(currentVec) < 1e-5) return;
+        const startVec = drag.startVec;
+        const currentUnit = normalize3(currentVec);
+        const signed = Math.atan2(dot3(cross3(startVec, currentUnit), drag.axisVector), dot3(startVec, currentUnit));
+        if (drag.axis === 'x') obj.rotation.x = drag.startRotation.x + signed;
+        if (drag.axis === 'y') obj.rotation.y = drag.startRotation.y + signed;
+        if (drag.axis === 'z') obj.rotation.z = drag.startRotation.z + signed;
+      }
+
+      obj.position.y = Math.max(obj.position.y, deskTopY + obj.halfHeight * obj.scale);
+      setFooter(`${obj.name} を操作中`);
+      rebuildStatusList();
+      markDirty();
+    }
+
+    function hitGizmoHandle(ray, clientX, clientY) {
+      const selected = selectedObject();
+      if (!selected) return null;
+      const basis = ray.basis;
+      const center = getObjectCenter(selected);
+      const axes = getObjectAxes(selected);
+      const scale = Math.max(selected.halfHeight * selected.scale * 1.65, 3.5);
+      const interactionType = state.mode === 'rotate' ? 'rotate' : 'translate';
+      const handles = [
+        { kind: 'gizmo', type: interactionType, axis: 'x', world: add3(center, mul3(axes.x, scale)) },
+        { kind: 'gizmo', type: interactionType, axis: 'y', world: add3(center, mul3(axes.y, scale)) },
+        { kind: 'gizmo', type: interactionType, axis: 'z', world: add3(center, mul3(axes.z, scale)) },
+        ...(interactionType === 'translate' ? [{ kind: 'gizmo', type: 'translate', axis: 'free', world: center }] : []),
+      ];
+      const threshold = 18;
+      let best = null;
+      let bestDist = Infinity;
+      const rect = canvas.getBoundingClientRect();
+      const canvasX = (clientX - rect.left) * (canvas.width / rect.width);
+      const canvasY = (clientY - rect.top) * (canvas.height / rect.height);
+      for (const handle of handles) {
+        const p = projectToScreen(handle.world, basis);
+        if (!p) continue;
+        const dist = Math.hypot(canvasX - p.x, canvasY - p.y);
+        if (dist < threshold && dist < bestDist) {
+          best = handle;
+          bestDist = dist;
+        }
+      }
+      return best;
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      const buttons = document.querySelectorAll('.toolbtn');
+      buttons.forEach((button) => button.classList.toggle('active', button.dataset.mode === mode));
+      setFooter(`操作モード: ${mode === 'translate' ? '移動' : mode === 'rotate' ? '回転' : '拡縮'}`);
+      markDirty();
+    }
+
+    canvas.addEventListener('pointerdown', (event) => {
+      canvas.setPointerCapture(event.pointerId);
+      const ray = pointerToRay(event.clientX, event.clientY);
+      const selected = selectedObject();
+      const gizmoHit = selected ? hitGizmoHandle(ray, event.clientX, event.clientY) : null;
+      if (gizmoHit && selected) {
+        state.drag = startGizmoDrag(gizmoHit, selected, ray, event.clientX, event.clientY);
+        if (!state.drag) {
+          state.drag = { kind: 'camera', startX: event.clientX, startY: event.clientY, startYaw: state.camera.yaw, startPitch: state.camera.pitch };
+        }
+        markDirty();
+        return;
+      }
+      const hit = objectAtRay(ray);
+      if (hit) {
+        selectObject(hit.id);
+        state.drag = {
+          kind: 'object',
+          objectId: hit.id,
+          startX: event.clientX,
+          startY: event.clientY,
+          startYaw: hit.rotation.y,
+          startScale: hit.scale,
+          startPosition: v3(hit.position.x, hit.position.y, hit.position.z),
+        };
+      } else {
+        state.drag = {
+          kind: 'camera',
+          startX: event.clientX,
+          startY: event.clientY,
+          startYaw: state.camera.yaw,
+          startPitch: state.camera.pitch,
+        };
+      }
+      markDirty();
+    });
+
+    canvas.addEventListener('pointermove', (event) => {
+      state.pointer.x = event.clientX;
+      state.pointer.y = event.clientY;
+      const ray = pointerToRay(event.clientX, event.clientY);
+      if (state.drag?.kind === 'gizmo') {
+        updateGizmoDrag(state.drag, ray, event.clientX, event.clientY);
+        return;
+      }
+      if (state.drag?.kind === 'object') {
+        const obj = state.objects.find((o) => o.id === state.drag.objectId);
+        if (!obj) return;
+        if (state.mode === 'translate') {
+          const hit = rayPlaneIntersection(pointerToRay(event.clientX, event.clientY), deskTopY + obj.halfHeight * obj.scale);
+          if (!hit) return;
+          obj.position.x = clamp(hit.x, -deskHalfW + 3, deskHalfW - 3);
+          obj.position.z = clamp(hit.z, -deskHalfD + 3, deskHalfD - 3);
+          obj.position.y = deskTopY + obj.halfHeight * obj.scale;
+        } else if (state.mode === 'rotate') {
+          obj.rotation.y = state.drag.startYaw + (event.clientX - state.drag.startX) * 0.01;
+        } else if (state.mode === 'scale') {
+          obj.scale = clamp(state.drag.startScale * Math.exp(-(event.clientY - state.drag.startY) * 0.004), 0.15, 6);
+          obj.position.y = deskTopY + obj.halfHeight * obj.scale;
+        }
+        setFooter(`${obj.name} を操作中`);
+        rebuildStatusList();
+        markDirty();
+        return;
+      }
+      if (state.drag?.kind === 'camera') {
+        const dx = event.clientX - state.drag.startX;
+        const dy = event.clientY - state.drag.startY;
+        state.camera.yaw = state.drag.startYaw + dx * 0.005;
+        state.camera.pitch = clamp(state.drag.startPitch + dy * 0.005, -0.05, 1.25);
+        markDirty();
+        return;
+      }
+      const hover = selected ? hitGizmoHandle(ray, event.clientX, event.clientY) : null;
+      state.hover = hover ? { kind: 'gizmo', axis: hover.axis, type: hover.type } : null;
+      markDirty();
+    });
+
+    canvas.addEventListener('pointerup', () => {
+      state.drag = null;
+      markDirty();
+    });
+
+    canvas.addEventListener('wheel', (event) => {
+      event.preventDefault();
+      const factor = Math.exp(event.deltaY * 0.001);
+      state.camera.radius = clamp(state.camera.radius * factor, 5, 180);
+      markDirty();
+    }, { passive: false });
+
+    canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+
+    fileInput.addEventListener('change', (event) => {
+      loadFiles(event.target.files);
+      fileInput.value = '';
+    });
+
+    transformMode.querySelectorAll('.toolbtn').forEach((button) => {
+      button.addEventListener('click', () => setMode(button.dataset.mode));
+    });
+
+    selectedLabel.addEventListener('change', () => {
+      if (selectedLabel.value) selectObject(selectedLabel.value);
+    });
+
+    resetCameraBtn.addEventListener('click', resetCamera);
+    fitViewBtn.addEventListener('click', () => {
+      fitAllObjects();
+      setFooter('全体を表示しました');
+    });
+    deleteSelectedBtn.addEventListener('click', deleteSelected);
+
+    window.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      dropzone.classList.add('active');
+    });
+
+    window.addEventListener('dragleave', (event) => {
+      if (event.relatedTarget == null) {
+        dropzone.classList.remove('active');
+      }
+    });
+
+    window.addEventListener('drop', (event) => {
+      event.preventDefault();
+      dropzone.classList.remove('active');
+      if (event.dataTransfer?.files?.length) {
+        loadFiles(event.dataTransfer.files);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      markDirty();
+    });
+
+    function tick() {
+      if (state.needsRender) render();
+      requestAnimationFrame(tick);
+    }
+
+    resizeCanvas();
+    setMode('translate');
+    updateSelectedLabel();
+    rebuildStatusList();
+    setFooter('STLを読み込んでください。');
+    tick();
+  </script>
+</body>
+</html>
