@@ -1,5 +1,16 @@
 const library=[
  {
+  "id": "hope",
+  "title": "HoPe「この写真、新しいサイトにも残せますか？」",
+  "group": "動画",
+  "tag": "製品紹介",
+  "date": "2026-12-12",
+  "src": "https://github.com/25im0047-commits/one-shot-gallery/releases/download/films/HoPe.mp4",
+  "seconds": 61,
+  "portrait": true,
+  "credit": "音楽　Flowers in the Window（Audio Studioで本編用に生成）\n映像素材　Mixkit（40301、1185、4953、40297、43270、40295）\n書体　しっぽり明朝 B1、Zen Kaku Gothic New、Avenir Next、Georgia\n花店の画面は架空の制作例です。"
+ },
+ {
   "id": "orbit-break",
   "title": "ORBIT BREAK",
   "group": "ゲーム",
