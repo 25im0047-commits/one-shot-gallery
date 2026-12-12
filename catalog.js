@@ -1,5 +1,16 @@
 const library=[
  {
+  "id": "hope-bouquet",
+  "title": "HoPe『三百円の花束』",
+  "group": "動画",
+  "tag": "製品紹介",
+  "date": "2026-12-12",
+  "src": "https://github.com/25im0047-commits/one-shot-gallery/releases/download/films/HoPe-Bouquet.mp4",
+  "seconds": 184,
+  "portrait": false,
+  "credit": "母の花屋を継いだ姉妹と、十年前の花日記をめぐる短編ドラマ。登場する店舗や注文は架空のもので、出演者は実際の顧客・スタッフではありません。\n映像素材　Pexels（Amina Filkins、PMA Rakson、olia danilevich、ArtHouse Studio、Thirdman、cottonbro studio、Anna Shvets、Ryutaro Tsukata、Ketut Subiyanto、Hanna Pad、Nature Lover）\n音楽・環境音・効果音　Audio Studioで本編用に生成\n書体　しっぽり明朝 B1、Zen Kaku Gothic New ほか"
+ },
+ {
   "id": "hope",
   "title": "HoPe「この写真、新しいサイトにも残せますか？」",
   "group": "動画",
